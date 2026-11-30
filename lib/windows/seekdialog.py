@@ -451,7 +451,8 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
                         (not self.showSkipCredits and markerDef["marker_type"] == "credits"):
                     continue
 
-                # show intro skip early? (only if intro is during the first X minutes)
+                # Show the manual Skip Intro button early (only if the intro is during the first
+                # X minutes). overrideStartOff is for that button only; auto-skip keeps the real start.
                 if self.showIntroSkipEarly and markerDef["marker_type"] == "intro" and \
                         startTimeOffset <= util.addonSettings.skipIntroButtonShowEarlyThreshold2 * 1000:
                     startTimeOffset = 0
@@ -2534,9 +2535,10 @@ class SeekDialog(kodigui.BaseDialog, windowutils.GoHomeMixin, PlexSubtitleDownlo
             self._currentMarker = None
             return False
 
-        # getCurrentMarkerDef might have overridden the startTimeOffset, use that
-        startTimeOff = markerDef["overrideStartOff"] if markerDef["overrideStartOff"] is not None else \
-            markerDef["marker"].startTimeOffset
+        # overrideStartOff (0) only makes the manual Skip Intro button show early.
+        # Timed auto-skip and seek-on-start follow the marker's real start, so an
+        # opening before the intro is not skipped. Credits never set an override.
+        startTimeOff = markerDef["marker"].startTimeOffset
 
         markerAutoSkip = getattr(self, markerDef["markerAutoSkip"])
 
